@@ -331,6 +331,19 @@ public class AlibabaCloudRum {
     public static void sendAction(String name, String group, Map<String, Object> properties) {
         Agent.sendAction(name, group, properties);
     }
+
+    /**
+     * Sets the Product Analytics business identity for the current Session. Never throws to the
+     * host.
+     *
+     * <p>{@code name} must be a non-empty string and is neither trimmed nor truncated. Set and
+     * set-once properties are separate optional maps; the first login emits one Identify even
+     * without properties, while a same-name call without a valid operation emits nothing.</p>
+     */
+    public static void setUser(String name, Map<String, Object> properties,
+        Map<String, Object> propertiesOnce) {
+        Agent.setUser(name, properties, propertiesOnce);
+    }
     // endregion
 
     public static String getDeviceId() {
