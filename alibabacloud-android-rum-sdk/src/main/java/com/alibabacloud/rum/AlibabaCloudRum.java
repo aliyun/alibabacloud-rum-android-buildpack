@@ -320,6 +320,17 @@ public class AlibabaCloudRum {
         Map<String, Object> attributes) {
         Agent.setCustomEvent(eventName, String.valueOf(value), group, snapshots, attributes);
     }
+
+    /**
+     * Records one Product Analytics business Action. Never throws to the host.
+     *
+     * <p>{@code name} must be non-empty and is truncated to 100 UTF-16 code units without trimming;
+     * {@code group} is optional; action properties override same-named global properties for this
+     * event without changing the global state.</p>
+     */
+    public static void sendAction(String name, String group, Map<String, Object> properties) {
+        Agent.sendAction(name, group, properties);
+    }
     // endregion
 
     public static String getDeviceId() {
