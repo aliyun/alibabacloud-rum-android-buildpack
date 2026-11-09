@@ -10,7 +10,7 @@ import static org.mockito.Mockito.mockStatic;
 
 public class SendActionDelegationTest {
     @Test
-    public void sendActionForwardsNameGroupAndMutableSnapshotToEmbeddedSdk() {
+    public void testSendAction_ForwardsNameGroupAndMutableSnapshotToEmbeddedSdk() {
         Map<String, Object> properties = new LinkedHashMap<>();
         properties.put("order_id", "ORDER-1001");
         properties.put("amount", 299);
@@ -25,7 +25,7 @@ public class SendActionDelegationTest {
     }
 
     @Test
-    public void sendActionKeepsNullableGroupAndPropertiesParameterPositions() {
+    public void testSendAction_KeepsNullableGroupAndPropertiesParameterPositions() {
         try (MockedStatic<com.alibabacloud.rum.android.sdk.AlibabaCloudRum> agent =
                  mockStatic(com.alibabacloud.rum.android.sdk.AlibabaCloudRum.class)) {
             AlibabaCloudRum.sendAction("提交订单", null, null);
