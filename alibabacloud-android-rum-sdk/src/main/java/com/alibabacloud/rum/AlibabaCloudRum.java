@@ -344,6 +344,30 @@ public class AlibabaCloudRum {
         Map<String, Object> propertiesOnce) {
         Agent.setUser(name, properties, propertiesOnce);
     }
+    /**
+     * Applies Product Analytics user property operations. Anonymous calls fold into pending state;
+     * a logged-in valid operation emits one Identify. Never throws to the host.
+     */
+    public static void setUserProperties(Map<String, Object> properties,
+        Map<String, Object> propertiesOnce) {
+        Agent.setUserProperties(properties, propertiesOnce);
+    }
+
+    /**
+     * Removes Product Analytics user properties with the fixed Web unset limits. Never throws to
+     * the host.
+     */
+    public static void unsetUserProperties(String... keys) {
+        Agent.unsetUserProperties(keys);
+    }
+
+    /**
+     * Clears Product Analytics identity state and forces a new Session without emitting an event.
+     * Never throws to the host.
+     */
+    public static void resetUser() {
+        Agent.resetUser();
+    }
     // endregion
 
     public static String getDeviceId() {
