@@ -338,15 +338,16 @@ public class AlibabaCloudRum {
      *
      * <p>{@code name} must be a non-empty string and is neither trimmed nor truncated. Set and
      * set-once properties are separate optional maps; the first login emits one Identify even
-     * without properties, while a same-name call without a valid operation emits nothing.</p>
+     * without properties and carries only this call's operations, while a same-name call without a
+     * valid operation emits nothing. Historical anonymous property calls are not replayed.</p>
      */
     public static void setUser(String name, Map<String, Object> properties,
         Map<String, Object> propertiesOnce) {
         Agent.setUser(name, properties, propertiesOnce);
     }
     /**
-     * Applies Product Analytics user property operations. Anonymous calls fold into pending state;
-     * a logged-in valid operation emits one Identify. Never throws to the host.
+     * Applies Product Analytics user property operations. Every valid call emits its own Identify;
+     * anonymous events omit the business user name. Never throws to the host.
      */
     public static void setUserProperties(Map<String, Object> properties,
         Map<String, Object> propertiesOnce) {
@@ -354,16 +355,17 @@ public class AlibabaCloudRum {
     }
 
     /**
-     * Removes Product Analytics user properties with the fixed Web unset limits. Never throws to
-     * the host.
+     * Removes Product Analytics user properties with the fixed Web unset limits. Every valid call
+     * emits its own Identify; anonymous events omit the business user name. Never throws to the
+     * host.
      */
     public static void unsetUserProperties(String... keys) {
         Agent.unsetUserProperties(keys);
     }
 
     /**
-     * Clears Product Analytics identity state and forces a new Session without emitting an event.
-     * Never throws to the host.
+     * Clears Product Analytics name, legacy pending state and any anonymous interval, then forces a
+     * new Session without emitting an event. Never throws to the host.
      */
     public static void resetUser() {
         Agent.resetUser();
