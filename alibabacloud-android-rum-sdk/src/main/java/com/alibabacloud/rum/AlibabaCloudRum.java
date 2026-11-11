@@ -248,6 +248,15 @@ public class AlibabaCloudRum {
     public static String getSessionId() {
         return Agent.getSessionId();
     }
+
+    /**
+     * 通知 RUM 应用已完全展示（TTFD），只影响 RUM 内部采集，
+     * 不调用或 hook 系统 {@code Activity.reportFullyDrawn()}。
+     * SDK 未就绪、已停止、初始化失败或采集禁用时安全 no-op。
+     */
+    public static void reportFullyDrawn() {
+        Agent.reportFullyDrawn();
+    }
     public static String getLastTraceId() {
         return Agent.getLastTraceId();
     }
