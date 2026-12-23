@@ -8,6 +8,8 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
+import com.alibabacloud.rum.android.sdk.ProfilingBackend;
+import com.alibabacloud.rum.android.sdk.ProfilingStartResult;
 import com.alibabacloud.rum.capture.resource.customResource.Measuring;
 import com.alibabacloud.rum.capture.resource.customTrace.TraceContext;
 import com.alibabacloud.rum.capture.sessionreplay.privacy.SessionReplayConfiguration;
@@ -220,6 +222,49 @@ public class AlibabaCloudRum {
     public static void stopSessionReplay() {
         Agent.stopSessionReplay();
     }
+
+    // region ===== profiling =====
+    /**
+     * Requests one bounded Profiling collection window using the {@code AUTO} backend policy.
+     *
+     * <p>Profiling is disabled by default and must be explicitly enabled through SDK
+     * configuration. Requests remain subject to Session sampling and single-run limits.
+     * {@code STARTED} indicates only synchronous acceptance, not successful collection,
+     * persistence, or upload.</p>
+     *
+     * <p>The collection window is managed by the SDK and ends automatically after the default
+     * 10-second duration, or earlier when {@link #stopProfiling()} is called.</p>
+     *
+     * @return synchronous request acceptance result
+     */
+    public static ProfilingStartResult startProfiling() {
+        return Agent.startProfiling();
+    }
+
+    /**
+     * Requests one bounded Profiling collection window using the specified backend policy.
+     *
+     * <p>Follows the enablement, sampling, and SDK-managed window constraints of
+     * {@link #startProfiling()}. Explicit {@code SDK} and {@code SYSTEM} requests strictly use
+     * the selected backend without switching to another backend.</p>
+     *
+     * @param backend backend policy for this request; {@code null} behaves as {@code AUTO}
+     * @return synchronous request acceptance result; {@code STARTED} indicates acceptance only
+     */
+    public static ProfilingStartResult startProfiling(@Nullable ProfilingBackend backend) {
+        return Agent.startProfiling(backend);
+    }
+
+    /**
+     * Idempotently requests stopping the current Profiling collection window. Safe to call when
+     * the SDK is not initialized or no collection is active.
+     *
+     * <p>Stops Profiling only and does not stop the RUM SDK.</p>
+     */
+    public static void stopProfiling() {
+        Agent.stopProfiling();
+    }
+    // endregion
 
     public static void setUserName(String userID) {
         Agent.setUserName(userID);
