@@ -14,3 +14,11 @@
 -keepclassmembers class com.alibabacloud.rum.AlibabaCloudRum {
     public static boolean setEventInterceptor(com.alibabacloud.rum.event.EventInterceptor);
 }
+
+# Public Profiling API is shared by Java/Kotlin callers and the embedded SDK bridge.
+-keep public enum com.alibabacloud.rum.android.sdk.ProfilingBackend { *; }
+-keep public enum com.alibabacloud.rum.android.sdk.ProfilingStartResult { *; }
+-keepclassmembers class com.alibabacloud.rum.AlibabaCloudRum {
+    public static com.alibabacloud.rum.android.sdk.ProfilingStartResult startProfiling(...);
+    public static void stopProfiling();
+}
