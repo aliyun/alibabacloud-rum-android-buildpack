@@ -1,13 +1,15 @@
 package com.alibabacloud.rum;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.Mockito.mockStatic;
+
 import org.junit.Test;
 import org.mockito.MockedStatic;
 
 import com.alibabacloud.rum.android.sdk.ProfilingBackend;
+import com.alibabacloud.rum.android.sdk.ProfilingConfiguration;
 import com.alibabacloud.rum.android.sdk.ProfilingStartResult;
-
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Mockito.mockStatic;
 
 public class ProfilingDelegationTest {
 
@@ -26,36 +28,43 @@ public class ProfilingDelegationTest {
     }
 
     @Test
-    public void startProfilingWithBackendDelegatesToEmbeddedEntryPoint() {
+    public void startProfilingWithConfigurationDelegatesToEmbeddedEntryPoint() {
+        ProfilingConfiguration sdkConfig = ProfilingConfiguration.builder()
+            .sampleRate(100)
+            .backend(ProfilingBackend.SDK)
+            .build();
+        ProfilingConfiguration systemConfig = ProfilingConfiguration.builder()
+            .sampleRate(25)
+            .backend(ProfilingBackend.SYSTEM)
+            .build();
+        assertNotNull(sdkConfig);
+        assertNotNull(systemConfig);
+
         try (MockedStatic<com.alibabacloud.rum.android.sdk.AlibabaCloudRum> agent =
                  mockStatic(com.alibabacloud.rum.android.sdk.AlibabaCloudRum.class)) {
-            agent.when(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(
-                ProfilingBackend.SDK)).thenReturn(ProfilingStartResult.BUSY);
-            agent.when(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(
-                ProfilingBackend.SYSTEM)).thenReturn(ProfilingStartResult.SAMPLED_OUT);
+            agent.when(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(sdkConfig))
+                .thenReturn(ProfilingStartResult.BUSY);
+            agent.when(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(systemConfig))
+                .thenReturn(ProfilingStartResult.SAMPLED_OUT);
 
-            assertEquals(ProfilingStartResult.BUSY,
-                AlibabaCloudRum.startProfiling(ProfilingBackend.SDK));
-            assertEquals(ProfilingStartResult.SAMPLED_OUT,
-                AlibabaCloudRum.startProfiling(ProfilingBackend.SYSTEM));
+            assertEquals(ProfilingStartResult.BUSY, AlibabaCloudRum.startProfiling(sdkConfig));
+            assertEquals(ProfilingStartResult.SAMPLED_OUT, AlibabaCloudRum.startProfiling(systemConfig));
 
-            agent.verify(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(
-                ProfilingBackend.SDK));
-            agent.verify(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(
-                ProfilingBackend.SYSTEM));
+            agent.verify(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(sdkConfig));
+            agent.verify(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(systemConfig));
         }
     }
 
     @Test
-    public void startProfilingWithNullBackendDelegatesNullToEmbeddedEntryPoint() {
+    public void startProfilingWithNullConfigurationDelegatesNullAndReturnsInvalidArgument() {
         try (MockedStatic<com.alibabacloud.rum.android.sdk.AlibabaCloudRum> agent =
                  mockStatic(com.alibabacloud.rum.android.sdk.AlibabaCloudRum.class)) {
             agent.when(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(null))
-                .thenReturn(ProfilingStartResult.NOT_READY);
+                .thenReturn(ProfilingStartResult.INVALID_ARGUMENT);
 
             ProfilingStartResult result = AlibabaCloudRum.startProfiling(null);
 
-            assertEquals(ProfilingStartResult.NOT_READY, result);
+            assertEquals(ProfilingStartResult.INVALID_ARGUMENT, result);
             agent.verify(() -> com.alibabacloud.rum.android.sdk.AlibabaCloudRum.startProfiling(null));
         }
     }

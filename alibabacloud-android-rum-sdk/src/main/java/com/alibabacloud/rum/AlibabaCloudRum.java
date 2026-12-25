@@ -8,7 +8,7 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
-import com.alibabacloud.rum.android.sdk.ProfilingBackend;
+import com.alibabacloud.rum.android.sdk.ProfilingConfiguration;
 import com.alibabacloud.rum.android.sdk.ProfilingStartResult;
 import com.alibabacloud.rum.capture.resource.customResource.Measuring;
 import com.alibabacloud.rum.capture.resource.customTrace.TraceContext;
@@ -225,15 +225,13 @@ public class AlibabaCloudRum {
 
     // region ===== profiling =====
     /**
-     * Requests one bounded Profiling collection window using the {@code AUTO} backend policy.
+     * Starts continuous Profiling in SDK-managed 10-second chunks using the {@code AUTO} backend
+     * policy and remote sampling rate (defaulting to 1%).
      *
-     * <p>Profiling is disabled by default and must be explicitly enabled through SDK
-     * configuration. Requests remain subject to Session sampling and single-run limits.
-     * {@code STARTED} indicates only synchronous acceptance, not successful collection,
-     * persistence, or upload.</p>
-     *
-     * <p>The collection window is managed by the SDK and ends automatically after the default
-     * 10-second duration, or earlier when {@link #stopProfiling()} is called.</p>
+     * <p>Collection pauses on background and automatically resumes in a new independent chunk when
+     * returning to the foreground, re-evaluating the current Session sampling gate on each chunk.
+     * Requests retain SDK readiness, main-process, global enablement, Session sampling, and
+     * single-session limits. {@code STARTED} indicates only synchronous acceptance.</p>
      *
      * @return synchronous request acceptance result
      */
@@ -242,22 +240,22 @@ public class AlibabaCloudRum {
     }
 
     /**
-     * Requests one bounded Profiling collection window using the specified backend policy.
+     * Starts continuous Profiling in SDK-managed 10-second chunks using an explicit configuration.
      *
-     * <p>Follows the enablement, sampling, and SDK-managed window constraints of
-     * {@link #startProfiling()}. Explicit {@code SDK} and {@code SYSTEM} requests strictly use
-     * the selected backend without switching to another backend.</p>
+     * <p>An explicit sample rate overrides remote module sampling while retaining SDK readiness,
+     * main-process, global enablement, parent Session sampling, and single-session limits.
+     * Explicit {@code SDK} and {@code SYSTEM} backends never switch to another backend.</p>
      *
-     * @param backend backend policy for this request; {@code null} behaves as {@code AUTO}
+     * @param configuration explicit Profiling configuration; {@code null} returns {@code INVALID_ARGUMENT}
      * @return synchronous request acceptance result; {@code STARTED} indicates acceptance only
      */
-    public static ProfilingStartResult startProfiling(@Nullable ProfilingBackend backend) {
-        return Agent.startProfiling(backend);
+    public static ProfilingStartResult startProfiling(@Nullable ProfilingConfiguration configuration) {
+        return Agent.startProfiling(configuration);
     }
 
     /**
-     * Idempotently requests stopping the current Profiling collection window. Safe to call when
-     * the SDK is not initialized or no collection is active.
+     * Idempotently stops continuous Profiling and ends any active chunk. Safe to call when the
+     * SDK is not initialized or no collection is active.
      *
      * <p>Stops Profiling only and does not stop the RUM SDK.</p>
      */
