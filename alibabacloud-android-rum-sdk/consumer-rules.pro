@@ -18,6 +18,8 @@
 # Public Profiling API is shared by Java/Kotlin callers and the embedded SDK bridge.
 -keep public enum com.alibabacloud.rum.android.sdk.ProfilingBackend { *; }
 -keep public enum com.alibabacloud.rum.android.sdk.ProfilingStartResult { *; }
+-keep public class com.alibabacloud.rum.android.sdk.ProfilingConfiguration { public *; }
+-keep public class com.alibabacloud.rum.android.sdk.ProfilingConfiguration$Builder { public *; }
 -keepclassmembers class com.alibabacloud.rum.AlibabaCloudRum {
     public static com.alibabacloud.rum.android.sdk.ProfilingStartResult startProfiling(...);
     public static void stopProfiling();
